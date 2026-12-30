@@ -83,7 +83,7 @@
         .chitiet-conclusion h3 { color: white; border: none; margin-top: 0; padding-bottom: 0; }
         .conclusion-grid { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px; margin-top: 15px; }
         .conclusion-item { background: rgba(255,255,255,0.2); padding: 15px 25px; border-radius: 8px; flex: 1; min-width: 200px; }
-        .conclusion-item span { display: block; font-size: 1.5em; font-weight: bold; margin-top: 8px; }
+        .conclusion-item span { display: block; font-size: 1.35em; font-weight: bold; margin-top: 8px; background: #fff; border-radius: 6px; padding: 6px 10px; }
         #btnHoaGiai:hover { opacity: 0.8; }
 
         /* Other Chart Styles... (Keep exactly as before) */
@@ -223,7 +223,8 @@
 <body>
 
     <div class="container">
-        <h1>Xem Tuổi Toàn Diện - By TIEN.TQN</h1>
+        <h1 style="margin-bottom:4px">Xem Tuổi Toàn Diện - By TIEN.TQN</h1>
+        <p style="text-align:center;color:#666;font-size:.85em;margin:0 0 20px">Phiên bản v2.5.4 · 30/12/2026</p>
 
         <div class="tab-nav">
             <button class="tab-link" onclick="openTab(event, 'tabTuoiTotXau')">TUỔI TỐT/ XẤU TRONG NĂM</button>
@@ -384,8 +385,8 @@
                     <div class="chitiet-card" style="grid-column: 1 / -1;">
                         <h4>HẠN CỬU TINH</h4>
                         <div class="chitiet-row" style="margin-bottom: 5px;"><strong>Sao Chiếu Mệnh:</strong> <span class="chitiet-val neutral" id="ctSaoChieu"></span></div>
-                        <div class="chitiet-row" style="margin-bottom: 5px;"><strong>Tính Chất <span class="src-tag">(Bài XII)</span>:</strong> <span class="chitiet-val" id="ctTinhChatSao" style="font-weight: normal; color: #555; text-align: left; max-width: 75%;"></span></div>
-                        <div class="chitiet-row" style="display: block; margin-top: 10px;">
+                        <div class="chitiet-row" id="rowTinhChatSao" style="margin-bottom: 5px;"><strong>Tính Chất <span class="src-tag">(Bài XII)</span>:</strong> <span class="chitiet-val" id="ctTinhChatSao" style="font-weight: normal; color: #555; text-align: left; max-width: 75%;"></span></div>
+                        <div class="chitiet-row" id="rowHoaGiai" style="display: block; margin-top: 10px;">
                             <button id="btnHoaGiai" onclick="toggleHoaGiai()" style="padding: 6px 12px; font-size: 0.85em; background: #8e44ad; color: white; border: none; border-radius: 4px; cursor: pointer;">✨ Xem Cách Hoá Giải</button>
                             <div id="ctHoaGiai" style="display: none; margin-top: 10px; padding: 12px; background: #f4e8fa; border-radius: 5px; font-size: 0.95em; color: #6c3483; white-space: pre-line; border-left: 4px solid #8e44ad;"></div>
                         </div>
@@ -408,7 +409,11 @@
                 </div>
             </div>
         </div>
-        <p style="text-align:center;color:#999;font-size:0.85em;margin-top:25px">TIEN.TQN – Hiệu Dương Minh · Lạc Thư Hoa Giáp · Luận Tuổi Lạc Việt</p>
+        <details style="margin-top:25px;border:1px solid #ddd;border-radius:8px;padding:10px 14px;font-size:.9em;line-height:1.6"><summary style="cursor:pointer;font-weight:bold">📚 Nguồn kiến thức</summary><ul style="padding-left:18px;margin:8px 0">
+            <li><strong>Luận Tuổi Lạc Việt (Toàn tập)</strong> – Thầy Thiên Sứ: Bài II (Thiên Can Hậu Thiên theo Hà Đồ), Bài X đọc thêm (Kim Lâu, Hoang Ốc chỉ dùng cho làm nhà), Bài XI đọc thêm (tháng cưới), Bài XII (vận năm, tháng; Thái Tuế, Tam Tai, Cửu Diệu).</li>
+            <li><strong>Bảng tháng cưới</strong>: bảng Thầy Thiên Sứ (Nguyễn Vũ Tuấn Anh hiệu chỉnh) và bảng TĐQH.</li>
+            <li><strong>Theo bảng của Thầy (TIEN.TQN)</strong>: nạp âm Lạc Thư Hoa Giáp; cách tính Hoang Ốc, Kim Lâu; tính chất 9 sao Cửu Diệu (từ 12 tuổi âm) và cách hóa giải.</li></ul></details>
+        <p style="text-align:center;color:#999;font-size:0.85em;margin-top:15px">TIEN.TQN – Hiệu Dương Minh · Lạc Thư Hoa Giáp · Luận Tuổi Lạc Việt · v2.5.4</p>
     </div>
 
     <div id="exportModal" class="modal"><div class="modal-content"><span class="close-button">&times;</span><h2 id="modalHeader"></h2><textarea id="exportTextarea" readonly></textarea></div></div>
@@ -1678,8 +1683,10 @@ let fullResults = [];
 const hasChart = () => typeof Chart !== "undefined";
 if (hasChart() && typeof ChartDataLabels !== "undefined") Chart.register(ChartDataLabels);
 
-/* Năm sinh đại diện của 1 tuổi: năm gần nhất ≤ năm hiện tại */
-function getBirthYear(i60) { const cy = new Date().getFullYear(); let y = 1984 + i60; while (y + 60 <= cy) y += 60; while (y > cy) y -= 60; return y; }
+/* Tab 2, 3 chọn thẳng năm sinh (đến 100 tuổi âm), không gộp theo 60 hoa giáp: Bính Ngọ có cả 1966 và 2026 */
+const TUOI_XA_NHAT = 100;
+/* Tuổi (năm) tối thiểu để kết luận: làm nhà 18; cưới hỏi theo luật nam 20, nữ 18 */
+const TUOI_LAM_NHA = 18, TUOI_CUOI = { nam: 20, nu: 18 };
 /* Năm sinh đại diện cho bảng xếp hạng trong năm xem (người từ 16 đến 75 tuổi) */
 function birthForView(i60, namXem) { let y = 1984 + i60; while (y > namXem - 15) y -= 60; while (y <= namXem - 75) y += 60; return y; }
 function pill(d) { const x = LT.xepLoai(d); const c = { "rat-tot": "p-rattot", "tot": "p-tot", "binh-thuong": "p-trung", "xau": "p-xau", "rat-xau": "p-ratxau" }[x.cls]; return `<span class="pill ${c}">${x.icon} ${x.text}</span>`; }
@@ -1722,13 +1729,13 @@ function thangOptions(sel, ly) { sel.innerHTML = LT.cacThangAm(ly, TZ).map(t => 
 function lineDs(label, data, color) { return { type: 'line', label, data, borderColor: color, backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4, 4], tension: 0.3, pointRadius: 2, pointBackgroundColor: color, order: 1 }; }
 function chartOpts(extra) { return Object.assign({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }, extra || {}); }
 function generateDashboard() {
-    const viewYear = parseInt(document.getElementById('dlYearSelect').value), i60 = parseInt(document.getElementById('dlTuoiSelect').value), gioi = document.getElementById('dlGenderSelect').value;
-    const by = getBirthYear(i60), p = LT.tuoi(by), yd = LT.tuoi(viewYear);
+    const viewYear = parseInt(document.getElementById('dlYearSelect').value), by = parseInt(document.getElementById('dlTuoiSelect').value), gioi = document.getElementById('dlGenderSelect').value;
+    const p = LT.tuoi(by), yd = LT.tuoi(viewYear);
     currentDashboardData = { p, gioi, viewYear, lunarYear: viewYear };
     document.getElementById('dashboardTitle').innerHTML = `ĐỊNH LƯỢNG TƯƠNG TÁC TUỔI <strong>${p.ten}</strong> (${by}) - <strong>${p.mang.ten}</strong><br>TRONG NĂM <strong>${yd.ten}</strong> (${viewYear}) VẬN KHÍ <strong>${yd.mang.ten}</strong>`;
     document.getElementById('dashboardTitle').style.display = 'block';
     const v = LT.vanNam(p, viewYear, gioi);
-    document.getElementById('summaryCards').innerHTML = `<div class="summary-card tuoi"><h4>🎂 TUỔI XEM</h4><div class="value">${p.ten}</div><div class="sub-info">Năm sinh: ${by} - ${p.mang.ten}</div></div><div class="summary-card nam"><h4>📅 NĂM XEM</h4><div class="value">${yd.ten}</div><div class="sub-info">Năm: ${viewYear} - ${yd.mang.ten}<br>${v.flags.join(", ") || "Không phạm hạn lớn"} · Sao ${v.sao.ten}</div></div>`;
+    document.getElementById('summaryCards').innerHTML = `<div class="summary-card tuoi"><h4>🎂 TUỔI XEM</h4><div class="value">${p.ten}</div><div class="sub-info">Năm sinh: ${by} - ${p.mang.ten}</div></div><div class="summary-card nam"><h4>📅 NĂM XEM</h4><div class="value">${yd.ten}</div><div class="sub-info">Năm: ${viewYear} - ${yd.mang.ten}<br>${v.flags.join(", ") || "Không phạm hạn lớn"} · ${v.sao.ten ? "Sao " + v.sao.ten : "Chưa xét sao (dưới 12 tuổi âm)"}</div></div>`;
     document.getElementById('summaryCards').style.display = 'grid';
     document.querySelectorAll('#yearChartSection .detail-mini-btn, #monthChartSection .detail-mini-btn').forEach(btn => { btn.classList.remove('active'); if (btn.classList.contains('td')) btn.classList.add('active'); });
     detailLineVisibility = { year: { td: true, tc: false, tm: false, dc: false }, month: { td: true, tc: false, tm: false, dc: false } };
@@ -1778,7 +1785,7 @@ function generateCompare() {
     const viewYear = parseInt(document.getElementById('cpYearSelect').value), iA = parseInt(document.getElementById('cpTuoiASelect').value), iB = parseInt(document.getElementById('cpTuoiBSelect').value);
     const gA = document.getElementById('cpGioiA').value, gB = document.getElementById('cpGioiB').value;
     if (iA === iB && gA === gB) return alert("Vui lòng chọn 2 tuổi (hoặc giới tính) khác nhau để so sánh!");
-    const A = LT.tuoi(getBirthYear(iA)), B = LT.tuoi(getBirthYear(iB)), yd = LT.tuoi(viewYear);
+    const A = LT.tuoi(iA), B = LT.tuoi(iB), yd = LT.tuoi(viewYear);
     currentCompareData = { A, B, gA, gB, viewYear, lunarYear: viewYear };
     document.getElementById('compareTitle').innerHTML = `SO SÁNH ĐỊNH LƯỢNG TƯƠNG TÁC TRONG NĂM <strong>${yd.ten}</strong> (${viewYear})`; document.getElementById('compareTitle').style.display = 'block';
     document.getElementById('cpCardA').innerHTML = `<h4>🔵 TUỔI A (${gA === "nam" ? "Nam" : "Nữ"})</h4><div class="value">${A.ten}</div><div class="sub-info">Năm sinh: ${A.nam}<br>${A.mang.ten}</div>`;
@@ -1835,17 +1842,19 @@ function generateChiTiet() {
         • <strong>Thân Mạng:</strong> hành khí năm ${yd.mang.ten} ↔ bản mệnh ${p.mang.ten}: ${v.tmTxt}.<br>
         • <strong>Địa Chi:</strong> ${yd.chi.ten} ↔ ${p.chi.ten}: ${v.flags.join(", ") || "bình hòa"}.<br>
         ${v.nguyenLy ? "• <strong>Nguyên lý:</strong> " + v.nguyenLy + ".<br>" : ""}• ${v.dauNam}`;
-    document.getElementById('ctSaoChieu').innerText = `${v.sao.ten} (chiếu tháng ${v.sao.thang})`;
+    document.getElementById('ctSaoChieu').innerText = v.sao.ten ? `${v.sao.ten} (chiếu tháng ${v.sao.thang})` : "Chưa xét sao (dưới 12 tuổi âm)";
+    document.getElementById('rowTinhChatSao').style.display = v.sao.ten ? '' : 'none';
+    document.getElementById('rowHoaGiai').style.display = v.sao.ten ? 'block' : 'none';
     document.getElementById('ctSaoChieu').className = v.sao.xau ? "chitiet-val" : v.sao.tot ? "chitiet-val good" : "chitiet-val neutral";
     document.getElementById('ctTinhChatSao').innerText = v.sao.tinhChat;
     currentHoaGiaiText = v.sao.hoaGiai || "Không có hướng dẫn hóa giải cho sao này.";
     document.getElementById('ctHoaGiai').style.display = 'none';
     document.getElementById('ctThang').innerHTML = LT.cacThangAm(namXem, TZ).map(t => { const m = LT.vanThang(p, namXem, t.thang, gioi); return `<tr><td>${t.thang}${t.nhuan ? " nhuận" : ""}</td><td>${m.ky.ten} · ${m.ky.mang.hanh}</td><td>${pill(m.diem)}</td><td style="font-size:.85em">${m.flags.join(", ")}</td></tr>`; }).join('');
     /* Cưới hỏi */
-    let cuoi = "", cuoiOk;
+    let cuoi = "", cuoiOk; const tuoiDuong = namXem - p.nam; // số năm tuổi tính đến năm xem
     if (gioi === 'nu') {
         const tc = LT.thangCuoi(p.chi.idx); cuoiOk = true;
-        cuoi = `<div class="note-box">Người nữ lấy chồng năm nào cũng được – chỉ cần chọn tháng, ngày xuất giá tốt (Bài XI đọc thêm). Tháng tính theo âm lịch.</div>
+        cuoi = `${tuoiDuong < TUOI_CUOI.nu ? `<div class="note-box" style="background:#fef5e7;border-color:#e67e22">⚠️ Năm ${namXem} mới ${tuoiDuong} tuổi, chưa đến tuổi cưới. Các tháng dưới đây tính theo tuổi, để dành xem sau.</div>` : ""}<div class="note-box">Người nữ lấy chồng năm nào cũng được – chỉ cần chọn tháng, ngày xuất giá tốt (Bài XI đọc thêm). Tháng tính theo âm lịch.</div>
         <div class="cuoi-grid">
           <div style="background:#ebf5fb;border:1px solid #d6eaf8"><div style="font-weight:bold;color:#2980b9;margin-bottom:8px">Thầy Thiên Sứ (Nguyễn Vũ Tuấn Anh hiệu chỉnh)</div>
             - Đại Lợi: <strong style="color:#e74c3c">Tháng ${T(tc.sp.daiLoi)}</strong><br>- Tiểu Lợi: <strong style="color:#27ae60">Tháng ${T(tc.sp.tieuLoi)}</strong><br>
@@ -1860,13 +1869,14 @@ function generateChiTiet() {
         ${tc.canhBao.length ? `<div class="note-box" style="background:#fef5e7;border-color:#e67e22">⚠️ <strong>Cảnh báo – tháng lợi trùng tháng phạm:</strong><br>${tc.canhBao.map(c => `- ${c.bang}: ${c.loi} tháng ${T(c.thang)} trùng ${c.pham}`).join("<br>")}</div>` : ""}`;
     } else {
         const nc = LT.namCuoi(p, 'nam', namXem); cuoiOk = nc.duoc;
-        const list = []; for (let y = namXem; y < namXem + 6; y++) { const x = LT.namCuoi(p, 'nam', y); list.push(`<tr><td>${y} (${LT.tuoi(y).ten})</td><td>${x.duoc ? '<span class="pill p-tot">Được</span>' : '<span class="pill p-ratxau">Không nên</span>'}</td><td style="font-size:.85em">${x.lyDo}</td></tr>`); }
+        const list = []; for (let y = namXem; y < namXem + 6; y++) { const x = LT.namCuoi(p, 'nam', y), nho = y - p.nam < TUOI_CUOI.nam; list.push(nho ? `<tr><td>${y} (${LT.tuoi(y).ten})</td><td><span class="pill p-trung">Chưa đến tuổi</span></td><td style="font-size:.85em">Mới ${y - p.nam} tuổi.</td></tr>` : `<tr><td>${y} (${LT.tuoi(y).ten})</td><td>${x.duoc ? '<span class="pill p-tot">Được</span>' : '<span class="pill p-ratxau">Không nên</span>'}</td><td style="font-size:.85em">${x.lyDo}</td></tr>`); }
         cuoi = `<div class="note-box">Nam lấy vợ: kiêng năm Tam Tai và Thái Tuế. Kim Lâu, Hoang Ốc là phép riêng của làm nhà – không dùng cho cưới hỏi (Bài X đọc thêm).</div><div class="table-responsive"><table class="vt-table"><thead><tr><th>Năm</th><th>Lấy vợ</th><th>Lý do</th></tr></thead><tbody>${list.join('')}</tbody></table></div>`;
     }
     document.getElementById('ctCuoi').innerHTML = cuoi;
     const dongThoOk = !tt && !thaiTue && !ho.pham && !kl.pham;
-    document.getElementById('ctDongTho').innerText = dongThoOk ? "ĐƯỢC" : "KHÔNG NÊN"; document.getElementById('ctDongTho').style.color = dongThoOk ? "#2ecc71" : "#ffe0e0";
-    document.getElementById('ctCuoiHoi').innerText = cuoiOk ? (gioi === 'nu' ? "ĐƯỢC (chọn tháng)" : "ĐƯỢC") : "KHÔNG NÊN"; document.getElementById('ctCuoiHoi').style.color = cuoiOk ? "#2ecc71" : "#ffe0e0";
+    const ketLuan = (id, nho, txtNho, ok, txtOk) => { const e = document.getElementById(id); e.innerText = nho ? txtNho : ok ? txtOk : "KHÔNG NÊN"; e.style.color = nho ? "#6b5b00" : ok ? "#1e6b3a" : "#b03a2e"; };
+    ketLuan('ctDongTho', tuoiDuong < TUOI_LAM_NHA, `CHƯA XÉT (dưới ${TUOI_LAM_NHA} tuổi)`, dongThoOk, "ĐƯỢC");
+    ketLuan('ctCuoiHoi', tuoiDuong < TUOI_CUOI[gioi], `CHƯA ĐẾN TUỔI (${gioi === 'nu' ? "nữ" : "nam"} từ ${TUOI_CUOI[gioi]})`, cuoiOk, gioi === 'nu' ? "ĐƯỢC (chọn tháng)" : "ĐƯỢC");
     document.getElementById('chiTietResult').style.display = 'block';
 }
 
@@ -1891,9 +1901,10 @@ function init() {
     const cy = new Date().getFullYear();
     const yOpts = sel => { for (let y = cy - 10; y <= cy + 10; y++) sel.innerHTML += `<option value="${y}">${y} (${LT.tuoi(y).ten})</option>`; sel.value = cy; };
     yOpts(document.getElementById('yearSelect')); yOpts(document.getElementById('dlYearSelect')); yOpts(document.getElementById('cpYearSelect'));
-    const tOpts = sel => HOA_GIAP.forEach((h, i) => { sel.innerHTML += `<option value="${i}">${h.ten} (${getBirthYear(i)}) - ${h.mang.ten}</option>`; });
+    const dsNam = []; for (let y = cy; y > cy - TUOI_XA_NHAT; y--) { const h = LT.tuoi(y); dsNam.push(`<option value="${y}">${y} – ${h.ten} – ${h.mang.ten}</option>`); }
+    const tOpts = sel => { sel.innerHTML = dsNam.join(''); sel.value = 1984; };
     ['dlTuoiSelect', 'cpTuoiASelect', 'cpTuoiBSelect'].forEach(id => tOpts(document.getElementById(id)));
-    document.getElementById('cpTuoiBSelect').value = 1;
+    document.getElementById('cpTuoiBSelect').value = 1985;
     document.getElementById('ctNamXem').value = cy;
     document.getElementById('viewGoodButton').addEventListener('click', displayGoodList);
     document.getElementById('viewBadButton').addEventListener('click', displayBadList);
